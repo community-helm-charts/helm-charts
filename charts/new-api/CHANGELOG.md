@@ -1,3 +1,13 @@
+## 1.1.0 (2026-12-30)
+
+### 🚀 Features
+
+- **new-api:** prefer separate nodes for master and slave pods ([20cdf60](https://github.com/community-helm-charts/helm-charts/commit/20cdf60))
+
+### ❤️ Thank You
+
+- Xudong Huang @xudongcc
+
 ## 1.0.1 (2026-12-30)
 
 ### 🩹 Fixes

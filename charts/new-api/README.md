@@ -1,8 +1,8 @@
 # New API Helm Chart
 
 Deploys [New API](https://github.com/QuantumNous/new-api), an LLM gateway,
-with the official `docker.io/calciumion/new-api:v1.0.0-rc.51` image. This pinned
-upstream version is a release candidate; override `image.tag` or `image.digest`
+with the official `docker.io/calciumion/new-api:v1.0.0-rc.53` image. This pinned
+upstream version is a release candidate. Override `image.tag` or `image.digest`
 to select another compatible release.
 
 Defaults:

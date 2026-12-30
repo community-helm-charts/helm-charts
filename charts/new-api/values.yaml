@@ -40,7 +40,7 @@ extraDeploy: []
 image:
   registry: docker.io
   repository: calciumion/new-api
-  tag: "v1.0.0-rc.51"
+  tag: "v1.0.0-rc.53"
   digest: ""
   pullPolicy: IfNotPresent
   pullSecrets: []

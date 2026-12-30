@@ -1,10 +1,10 @@
 annotations:
   images: |
     - name: new-api
-      image: docker.io/calciumion/new-api:v1.0.0-rc.51
+      image: docker.io/calciumion/new-api:v1.0.0-rc.53
   licenses: AGPL-3.0
 apiVersion: v2
-appVersion: "v1.0.0-rc.51"
+appVersion: "v1.0.0-rc.53"
 kubeVersion: ">=1.23.0-0"
 dependencies:
 - name: common

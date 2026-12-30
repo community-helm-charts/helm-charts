@@ -1,3 +1,13 @@
+## 1.0.1 (2026-12-30)
+
+### 🩹 Fixes
+
+- **new-api:** update application image to v1.0.0-rc.53 ([5cb9d80](https://github.com/community-helm-charts/helm-charts/commit/5cb9d80))
+
+### ❤️ Thank You
+
+- Xudong Huang @xudongcc
+
 # 1.0.0 (2026-11-20)
 
 ### 🚀 Features

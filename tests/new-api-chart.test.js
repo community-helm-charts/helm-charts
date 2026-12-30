@@ -152,6 +152,41 @@ test("slave nodes share credentials, wait for the master and receive role-specif
   execFileSync("helm", ["lint", "--strict", chart.path, "--set", "slave.enabled=true"], { stdio: "pipe" });
 });
 
+test("New API prefers separate hosts for servers in the same release only when slaves are enabled", (t) => {
+  const chart = makeChart(t);
+  assert.equal(statefulset(chart.render()).spec.template.spec.affinity, undefined);
+  const docs = chart.render({ slave: { enabled: true, replicaCount: 2 }, nameOverride: "gateway" });
+  const selector = resource(docs, "Service", "new-api-gateway").spec.selector;
+  assert.equal(selector["app.kubernetes.io/name"], "gateway");
+  assert.equal(selector["app.kubernetes.io/instance"], "new-api");
+  assert.equal(selector["app.kubernetes.io/component"], "server");
+  for (const role of ["master", "slave"]) {
+    const pod = statefulset(docs, role).spec.template;
+    assert.deepEqual(pod.spec.affinity, {
+      podAntiAffinity: {
+        preferredDuringSchedulingIgnoredDuringExecution: [{
+          weight: 100,
+          podAffinityTerm: { topologyKey: "kubernetes.io/hostname", labelSelector: { matchLabels: selector } },
+        }],
+      },
+    });
+    for (const [key, value] of Object.entries(selector)) assert.equal(pod.metadata.labels[key], value);
+  }
+});
+
+test("New API respects disabled placement preferences and custom affinity on both roles", (t) => {
+  const chart = makeChart(t);
+  const disabled = chart.render({ slave: { enabled: true, preferSeparateNodes: false } });
+  const affinity = { nodeAffinity: { preferredDuringSchedulingIgnoredDuringExecution: [
+    { weight: 40, preference: { matchExpressions: [{ key: "zone", operator: "In", values: ["west"] }] } },
+  ] } };
+  const custom = chart.render({ slave: { enabled: true }, affinity });
+  for (const role of ["master", "slave"]) {
+    assert.equal(statefulset(disabled, role).spec.template.spec.affinity, undefined);
+    assert.deepEqual(statefulset(custom, role).spec.template.spec.affinity, affinity);
+  }
+});
+
 test("slave settings override shared environment and resources without changing the master", (t) => {
   const docs = makeChart(t).render({
     config: { errorLogEnabled: true },

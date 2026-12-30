@@ -237,6 +237,7 @@ sidecars: []
 ## @section New API slave parameters
 ## @param slave.enabled Deploy slave nodes in addition to the single master
 ## @param slave.replicaCount Number of slave replicas when enabled
+## @param slave.preferSeparateNodes Prefer different nodes for server Pods when slaves are enabled and affinity is empty
 ## @param slave.frontendBaseUrl Optional frontend URL used only by slaves
 ## @param slave.extraEnvVars Additional slave-only environment variables
 ## @param slave.resources Slave resource requests and limits; inherits resources when empty
@@ -245,6 +246,7 @@ sidecars: []
 slave:
   enabled: false
   replicaCount: 1
+  preferSeparateNodes: true
   frontendBaseUrl: ""
   extraEnvVars: []
   resources: {}
@@ -348,7 +350,7 @@ customReadinessProbe: {}
 ## @param schedulerName Alternate scheduler
 ## @param terminationGracePeriodSeconds Pod termination grace period
 ## @param hostAliases Pod host aliases
-## @param affinity Pod affinity rules
+## @param affinity Custom Pod affinity rules override the default server placement preference
 ## @param nodeSelector Node selection labels
 ## @param tolerations Pod tolerations
 ## @param topologySpreadConstraints Pod topology spread constraints

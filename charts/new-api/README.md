@@ -56,6 +56,12 @@ config:
   batchUpdateInterval: 5
 ```
 
+With `slave.enabled=true`, the scheduler prefers to place the master and
+slaves on different nodes. This preference applies only to server Pods in
+the same release. Pods can still share a node when capacity is limited.
+Set `slave.preferSeparateNodes=false` to disable the preference. A nonempty
+`affinity` replaces the default rule for both roles.
+
 For release `new-api`, the master Pod is `new-api-master-0`, and slave Pods are
 `new-api-slave-0`, `new-api-slave-1`, and so on. Each Pod uses its stable name as
 `NODE_NAME`. Both roles are StatefulSets; application data remains in PostgreSQL,

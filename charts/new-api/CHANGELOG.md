@@ -1,3 +1,13 @@
+## 1.2.0 (2026-12-31)
+
+### 🚀 Features
+
+- **new-api:** set per-pod SQL connection pool defaults ([7013baf](https://github.com/community-helm-charts/helm-charts/commit/7013baf))
+
+### ❤️ Thank You
+
+- Xudong Huang @xudongcc
+
 ## 1.1.0 (2026-12-30)
 
 ### 🚀 Features

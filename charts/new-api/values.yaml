@@ -183,6 +183,8 @@ valkey:
 
 ## @section New API application configuration
 ## @param config.syncFrequency Database/cache synchronization frequency in seconds for all nodes (SYNC_FREQUENCY)
+## @param config.sqlMaxOpenConns Maximum open connections per SQL pool (SQL_MAX_OPEN_CONNS)
+## @param config.sqlMaxIdleConns Maximum idle connections per SQL pool (SQL_MAX_IDLE_CONNS)
 ## @param config.batchUpdateEnabled Enable batched database updates on all nodes (BATCH_UPDATE_ENABLED)
 ## @param config.batchUpdateInterval Batched database update interval in seconds (BATCH_UPDATE_INTERVAL)
 ## @param config.errorLogEnabled Enable database-backed error logging (ERROR_LOG_ENABLED)
@@ -196,6 +198,8 @@ valkey:
 ##
 config:
   syncFrequency: 60
+  sqlMaxOpenConns: 30
+  sqlMaxIdleConns: 10
   batchUpdateEnabled: true
   batchUpdateInterval: 5
   errorLogEnabled: false

@@ -64,6 +64,8 @@ test("New API defaults use PostgreSQL and Valkey without application persistent 
   assert.equal(resource(docs, "Deployment"), undefined);
   assert.equal(env(docs, "NODE_TYPE").value, "master");
   assert.equal(env(docs, "SYNC_FREQUENCY").value, "60");
+  assert.equal(env(docs, "SQL_MAX_OPEN_CONNS").value, "30");
+  assert.equal(env(docs, "SQL_MAX_IDLE_CONNS").value, "10");
   assert.equal(env(docs, "BATCH_UPDATE_ENABLED").value, "true");
   assert.equal(env(docs, "BATCH_UPDATE_INTERVAL").value, "5");
   assert.equal(env(docs, "ERROR_LOG_ENABLED").value, "false");
@@ -105,6 +107,32 @@ test("New API defaults use PostgreSQL and Valkey without application persistent 
 });
 
 const selects = (service, workload) => Object.entries(service.spec.selector).every(([key, value]) => workload.spec.template.metadata.labels[key] === value);
+
+test("SQL pool limits apply per role and preserve existing environment overrides", (t) => {
+  const chart = makeChart(t);
+  const pool = (docs, role, open, idle) => {
+    const vars = container(docs, role).env;
+    for (const [name, value] of [["SQL_MAX_OPEN_CONNS", open], ["SQL_MAX_IDLE_CONNS", idle]]) {
+      assert.deepEqual(vars.filter((entry) => entry.name === name), [{ name, value }]);
+    }
+  };
+  const defaults = chart.render({ slave: { enabled: true } });
+  const custom = chart.render({ slave: { enabled: true }, config: { sqlMaxOpenConns: 45, sqlMaxIdleConns: 0 } });
+  for (const role of ["master", "slave"]) {
+    pool(defaults, role, "30", "10");
+    pool(custom, role, "45", "0");
+  }
+  const legacy = chart.render({
+    extraEnvVars: [{ name: "PGSSLMODE", value: "verify-full" }, { name: "SQL_MAX_OPEN_CONNS", value: "25" }],
+    slave: { enabled: true, extraEnvVars: [
+      { name: "SQL_MAX_OPEN_CONNS", value: "15" },
+      { name: "SQL_MAX_IDLE_CONNS", value: "4" },
+    ] },
+  });
+  pool(legacy, "master", "25", "10");
+  pool(legacy, "slave", "15", "4");
+  assert.equal(env(legacy, "PGSSLMODE", "slave").value, "verify-full");
+});
 
 test("slave nodes share credentials, wait for the master and receive role-specific traffic", (t) => {
   const chart = makeChart(t);
@@ -426,6 +454,8 @@ test("invalid service, authentication and routing configurations fail clearly", 
     [{ extraEnvVars: [{ name: "NODE_TYPE", value: "slave" }] }, /must not override/],
     [{ slave: { enabled: true, extraEnvVars: [{ name: "SESSION_SECRET", value: "override" }] } }, /must not override/],
     [{ slave: { enabled: true, replicaCount: -1 } }, /slave.replicaCount must be a non-negative integer/],
+    [{ config: { sqlMaxOpenConns: -1 } }, /SQL_MAX_OPEN_CONNS must be a non-negative integer/],
+    [{ config: { sqlMaxIdleConns: 1.5 } }, /SQL_MAX_IDLE_CONNS must be a non-negative integer/],
     [{ config: { syncFrequency: 0 } }, /config.syncFrequency must be a positive integer/],
     [{ config: { batchUpdateInterval: 0 } }, /config.batchUpdateInterval must be a positive integer/],
     [{ config: { batchUpdateEnabled: "true" } }, /config.batchUpdateEnabled must be a boolean/],

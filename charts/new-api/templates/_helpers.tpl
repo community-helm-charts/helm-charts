@@ -51,6 +51,20 @@
 {{- end -}}
 {{- $vars = concat $vars .context.Values.slave.extraEnvVars -}}
 {{- end -}}
+{{/* Preserve pool settings supplied through extraEnvVars before these values existed. */}}
+{{- $names := list -}}
+{{- range $vars -}}
+{{- $names = append $names .name -}}
+{{- end -}}
+{{- $config := .context.Values.config -}}
+{{- range $name, $value := dict "SQL_MAX_OPEN_CONNS" (dig "sqlMaxOpenConns" 30 $config) "SQL_MAX_IDLE_CONNS" (dig "sqlMaxIdleConns" 10 $config) -}}
+{{- if not (has $name $names) -}}
+{{- if not (regexMatch "^[0-9]+$" (toString $value)) -}}
+{{- fail (printf "%s must be a non-negative integer" $name) -}}
+{{- end -}}
+{{- $vars = append $vars (dict "name" $name "value" (toString $value)) -}}
+{{- end -}}
+{{- end -}}
 {{- include "common.tplvalues.render" (dict "value" $vars "context" .context) -}}
 {{- end -}}
 

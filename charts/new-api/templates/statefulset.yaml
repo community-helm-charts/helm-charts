@@ -203,9 +203,7 @@ spec:
                   name: {{ include "new-api.valkey.secretName" . }}
                   key: {{ include "new-api.valkey.secretKey" . }}
             {{- end }}
-            {{- if or .Values.extraEnvVars (and (eq $role "slave") .Values.slave.extraEnvVars) }}
             {{- include "new-api.extraEnvVars" (dict "role" $role "context" .) | nindent 12 }}
-            {{- end }}
           {{- if or .Values.extraEnvVarsCM .Values.extraEnvVarsSecret }}
           envFrom:
             {{- if .Values.extraEnvVarsCM }}

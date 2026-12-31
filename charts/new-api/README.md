@@ -52,6 +52,8 @@ slave:
   replicaCount: 2
 config:
   syncFrequency: 60
+  sqlMaxOpenConns: 30
+  sqlMaxIdleConns: 10
   batchUpdateEnabled: true
   batchUpdateInterval: 5
 ```
@@ -67,7 +69,19 @@ For release `new-api`, the master Pod is `new-api-master-0`, and slave Pods are
 `NODE_NAME`. Both roles are StatefulSets; application data remains in PostgreSQL,
 and neither application StatefulSet creates a PVC. `/tmp` is temporary per Pod.
 
-All nodes share the same PostgreSQL connection, Valkey endpoint,
+Each master and slave Pod has its own database connection pool.
+`config.sqlMaxOpenConns` sets `SQL_MAX_OPEN_CONNS` (default 30) and
+`config.sqlMaxIdleConns` sets `SQL_MAX_IDLE_CONNS` (default 10). Idle
+connections count toward the open limit. With one master and two slaves,
+the three main pools can open up to 90 connections in total.
+
+Existing entries in `extraEnvVars` take precedence over these settings.
+Entries in `slave.extraEnvVars` take precedence on slaves. If you used
+`extraEnvVarsCM` or `extraEnvVarsSecret` for these two variables, move them
+to `config` or explicit `extraEnvVars` before upgrading because Kubernetes
+gives explicit environment variables precedence over `envFrom`.
+
+All nodes share the same PostgreSQL endpoint, Valkey endpoint,
 `SESSION_SECRET` and `CRYPTO_SECRET`. `config.syncFrequency` sets `SYNC_FREQUENCY`,
 `config.batchUpdateEnabled` sets `BATCH_UPDATE_ENABLED`, and
 `config.batchUpdateInterval` sets `BATCH_UPDATE_INTERVAL` on both roles. Defaults
